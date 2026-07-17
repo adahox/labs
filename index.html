@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratório de Redes Neurais</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --panel-bg: #1e293b;
+            --accent-blue: #38bdf8;
+            --accent-green: #4ade80;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            background-color: var(--panel-bg);
+            padding: 15px 30px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Painel Lateral de Controle */
+        .control-panel {
+            width: 260px;
+            background-color: var(--panel-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            overflow-y: auto;
+        }
+
+        .section-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-blue);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .btn {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.2s ease;
+            width: 100%;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: #334155;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #475569;
+        }
+
+        .btn-pulse {
+            background: linear-gradient(135deg, #06b6d4, #3b82f6);
+            box-shadow: 0 4px 14px rgba(6, 182, 212, 0.4);
+            font-size: 15px;
+            padding: 14px;
+        }
+
+        .btn-pulse:hover {
+            background: linear-gradient(135deg, #0891b2, #2563eb);
+            box-shadow: 0 6px 20px rgba(6, 182, 212, 0.6);
+        }
+
+        .layer-card {
+            background-color: #111827;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .layer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .layer-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .layer-btn {
+            background-color: #1e293b;
+            border: 1px solid var(--border-color);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .layer-btn:hover {
+            background-color: #334155;
+        }
+
+        .select-input {
+            width: 100%;
+            background-color: #1e293b;
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-top: 5px;
+            outline: none;
+        }
+
+        .input-card {
+            background-color: #111827;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .input-card .input-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .input-name {
+            width: calc(100% - 75px);
+            background-color: #1e293b;
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 6px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .input-name:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .input-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-danger {
+            width: auto;
+            padding: 6px 9px;
+            background-color: #7f1d1d;
+        }
+
+        .btn-danger:hover {
+            background-color: #991b1b;
+        }
+
+        .input-card .input-value {
+            color: var(--accent-blue);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .range-input {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 4px;
+            background: #334155;
+            outline: none;
+        }
+
+        .range-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+        }
+
+        .range-input::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border: none;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            cursor: pointer;
+        }
+
+        /* Área de Visualização da Rede */
+        .canvas-container {
+            flex: 1;
+            position: relative;
+            background-color: #0b0f19;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .zoom-controls {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px;
+            background-color: rgba(17, 24, 39, 0.9);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        .zoom-btn {
+            width: 34px;
+            height: 34px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            background-color: #1e293b;
+            color: white;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .zoom-btn:hover {
+            background-color: #334155;
+        }
+
+        .zoom-value {
+            min-width: 48px;
+            color: var(--text-muted);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .canvas-hint {
+            position: absolute;
+            right: 16px;
+            bottom: 16px;
+            z-index: 2;
+            padding: 7px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: rgba(17, 24, 39, 0.9);
+            color: var(--text-muted);
+            font-size: 11px;
+            pointer-events: none;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: grab;
+        }
+
+        canvas.panning {
+            cursor: grabbing;
+        }
+
+        /* Painel de Resultados */
+        .output-monitor {
+            background-color: #111827;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: auto;
+        }
+
+        .output-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 5px 8px;
+            margin-top: 8px;
+            font-size: 12px;
+        }
+
+        .output-row > span:first-child {
+            grid-column: 1 / -1;
+        }
+
+        .output-bar-container {
+            width: 100%;
+            height: 8px;
+            background-color: #334155;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .output-bar {
+            height: 100%;
+            width: 0%;
+            background-color: var(--accent-green);
+            transition: width 0.5s ease-out;
+        }
+
+        .feedback-panel {
+            display: none;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .feedback-panel.visible {
+            display: block;
+        }
+
+        .feedback-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .btn-correct {
+            background-color: #15803d;
+        }
+
+        .btn-correct:hover {
+            background-color: #166534;
+        }
+
+        .btn-wrong {
+            background-color: #b91c1c;
+        }
+
+        .btn-wrong:hover {
+            background-color: #991b1b;
+        }
+
+        .training-status {
+            min-height: 30px;
+            margin-top: 10px;
+            color: #fbbf24;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1>Laboratório de Redes Neurais</h1>
+            <div class="subtitle">Simulador Visual de Fluxo Forward Interativo</div>
+        </div>
+        <div>
+            <span style="color: var(--accent-green); font-size: 13px; font-weight: 600;">● Sistema Pronto</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Controle Lateral -->
+        <div class="control-panel">
+            <div>
+                <div class="section-title">Comandos Gerais</div>
+                <button class="btn btn-pulse" id="btn-trigger" style="margin-bottom: 12px;">⚡ Disparar Pulso (Forward)</button>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-secondary" id="btn-add-layer">+ Camada</button>
+                    <button class="btn btn-secondary" id="btn-remove-layer">- Camada</button>
+                </div>
+            </div>
+
+            <div>
+                <div class="section-title">Dados de Entrada</div>
+                <button class="btn btn-secondary" id="btn-add-input" style="margin-bottom: 10px;">+ Adicionar entrada</button>
+                <div id="inputs-container">
+                    <!-- Gerado dinamicamente via JS -->
+                </div>
+            </div>
+
+            <div>
+                <div class="section-title">Camadas Ocultas</div>
+                <div id="layers-container">
+                    <!-- Gerado dinamicamente via JS -->
+                </div>
+            </div>
+
+            <!-- Monitor de Saída -->
+            <div class="output-monitor">
+                <div class="section-title" style="color: var(--accent-green); margin-bottom: 5px;">Monitor de Decisão</div>
+                <div class="subtitle">Valores finais coletados:</div>
+                <div class="output-row">
+                    <span>Neurônio Out 0 (Cachorro)</span>
+                    <div class="output-bar-container"><div class="output-bar" id="bar-out-0"></div></div>
+                    <span id="val-out-0" font-weight="bold">0.00</span>
+                </div>
+                <div class="output-row">
+                    <span>Neurônio Out 1 (Gato)</span>
+                    <div class="output-bar-container"><div class="output-bar" id="bar-out-1"></div></div>
+                    <span id="val-out-1" font-weight="bold">0.00</span>
+                </div>
+                <div class="feedback-panel" id="feedback-panel">
+                    <div class="subtitle" id="prediction-text">A decisão foi correta?</div>
+                    <div class="feedback-actions">
+                        <button class="btn btn-correct" id="btn-correct">✓ Certo</button>
+                        <button class="btn btn-wrong" id="btn-wrong">✕ Errado</button>
+                    </div>
+                </div>
+                <div class="training-status" id="training-status"></div>
+            </div>
+        </div>
+
+        <!-- Tela do Canvas -->
+        <div class="canvas-container">
+            <div class="zoom-controls">
+                <button class="zoom-btn" id="btn-zoom-out" title="Diminuir zoom">−</button>
+                <span class="zoom-value" id="zoom-value">100%</span>
+                <button class="zoom-btn" id="btn-zoom-in" title="Aumentar zoom">+</button>
+                <button class="zoom-btn" id="btn-zoom-reset" title="Restaurar zoom e posição">↺</button>
+            </div>
+            <div class="canvas-hint">Duplo clique em um peso para editá-lo</div>
+            <canvas id="networkCanvas"></canvas>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('networkCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Configuração Inicial da Rede
+        // Index 0: Entradas dinâmicas, Meio: Ocultas, Fim: Saída (fixo 2)
+        let networkStructure = [3, 4, 2]; 
+        let activations = ['linear', 'relu', 'softmax']; // Ativação padrão por camada
+
+        // Valores de entrada selecionáveis pelo usuário (um por neurônio da camada 0)
+        let inputValues = [0.5, 0.5, 0.5];
+        let inputNames = ['Entrada 1', 'Entrada 2', 'Entrada 3'];
+        // Matrizes de pesos entre camadas consecutivas
+        let weights = [];
+
+        let nodes = []; // Guardará posições x, y e intensidades de luz
+        let particles = []; // Partículas de luz trafegando
+        let zoomLevel = 1;
+        let panX = 0;
+        let panY = 0;
+        let isPanning = false;
+        let panStartX = 0;
+        let panStartY = 0;
+        let panOriginX = 0;
+        let panOriginY = 0;
+        let weightLabelHitboxes = [];
+        let predictedClass = null;
+        let pendingGradients = null;
+        let isBackpropagating = false;
+        const learningRate = 0.3;
+
+        function setZoom(newZoom) {
+            zoomLevel = Math.min(2.5, Math.max(0.5, newZoom));
+            document.getElementById('zoom-value').innerText = `${Math.round(zoomLevel * 100)}%`;
+        }
+
+        function resetView() {
+            setZoom(1);
+            panX = 0;
+            panY = 0;
+        }
+
+        document.getElementById('btn-zoom-in').addEventListener('click', () => setZoom(zoomLevel + 0.1));
+        document.getElementById('btn-zoom-out').addEventListener('click', () => setZoom(zoomLevel - 0.1));
+        document.getElementById('btn-zoom-reset').addEventListener('click', resetView);
+
+        canvas.addEventListener('wheel', event => {
+            event.preventDefault();
+            setZoom(zoomLevel + (event.deltaY < 0 ? 0.1 : -0.1));
+        }, { passive: false });
+
+        canvas.addEventListener('mousedown', event => {
+            if (event.button !== 0) return;
+            isPanning = true;
+            panStartX = event.clientX;
+            panStartY = event.clientY;
+            panOriginX = panX;
+            panOriginY = panY;
+            canvas.classList.add('panning');
+        });
+
+        window.addEventListener('mousemove', event => {
+            if (!isPanning) return;
+            panX = panOriginX + (event.clientX - panStartX);
+            panY = panOriginY + (event.clientY - panStartY);
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (!isPanning) return;
+            isPanning = false;
+            canvas.classList.remove('panning');
+        });
+
+        canvas.addEventListener('dblclick', event => {
+            const rect = canvas.getBoundingClientRect();
+            const canvasX = (event.clientX - rect.left) * (canvas.width / rect.width);
+            const canvasY = (event.clientY - rect.top) * (canvas.height / rect.height);
+            const worldX = (canvasX - canvas.width / 2 - panX) / zoomLevel + canvas.width / 2;
+            const worldY = (canvasY - canvas.height / 2 - panY) / zoomLevel + canvas.height / 2;
+            const hit = weightLabelHitboxes.find(box =>
+                worldX >= box.x && worldX <= box.x + box.width &&
+                worldY >= box.y && worldY <= box.y + box.height
+            );
+
+            if (!hit) return;
+            const currentWeight = weights[hit.layer][hit.source][hit.target];
+            const typedValue = prompt('Defina o peso desta conexão:', currentWeight.toFixed(2));
+            if (typedValue === null) return;
+
+            const newWeight = Number(typedValue.replace(',', '.'));
+            if (!Number.isFinite(newWeight)) {
+                alert('Digite um peso numérico válido.');
+                return;
+            }
+
+            weights[hit.layer][hit.source][hit.target] = Math.min(10, Math.max(-10, newWeight));
+            resetDisplayedResults();
+        });
+
+        // --- Funções de ativação ---
+        function applyActivation(x, type) {
+            switch (type) {
+                case 'relu': return Math.max(0, x);
+                case 'sigmoide': return 1 / (1 + Math.exp(-x));
+                case 'linear': return x;
+                default: return x;
+            }
+        }
+
+        function activationDerivative(x, type) {
+            switch (type) {
+                case 'relu': return x > 0 ? 1 : 0;
+                case 'sigmoide': {
+                    const sigmoid = 1 / (1 + Math.exp(-x));
+                    return sigmoid * (1 - sigmoid);
+                }
+                case 'linear': return 1;
+                default: return 1;
+            }
+        }
+
+        // Gera pesos aleatórios estáveis para a estrutura atual da rede
+        function generateWeights() {
+            weights = [];
+            for (let l = 0; l < networkStructure.length - 1; l++) {
+                const from = networkStructure[l];
+                const to = networkStructure[l + 1];
+                const matrix = [];
+                for (let i = 0; i < from; i++) {
+                    const row = [];
+                    for (let j = 0; j < to; j++) {
+                        row.push(Math.random() * 2 - 1); // pesos entre -1 e 1
+                    }
+                    matrix.push(row);
+                }
+                weights.push(matrix);
+            }
+            resetDisplayedResults();
+        }
+
+        // Garante que valores e nomes acompanhem o tamanho da camada de entrada
+        function syncInputs() {
+            const inCount = networkStructure[0];
+            while (inputValues.length < inCount) inputValues.push(0.5);
+            while (inputNames.length < inCount) inputNames.push(`Entrada ${inputNames.length + 1}`);
+            inputValues.length = inCount;
+            inputNames.length = inCount;
+        }
+
+        // Executa o forward pass real e grava o valor de cada neurônio
+        function runForwardPass() {
+            syncInputs();
+            // Camada de entrada recebe os valores selecionados
+            nodes[0].forEach((node, i) => {
+                node.rawValue = inputValues[i];
+                node.value = inputValues[i];
+            });
+
+            for (let l = 1; l < networkStructure.length; l++) {
+                const prev = nodes[l - 1];
+                const isOutput = (l === networkStructure.length - 1);
+                let raw = [];
+
+                nodes[l].forEach((node, j) => {
+                    let sum = 0;
+                    for (let i = 0; i < prev.length; i++) {
+                        sum += prev[i].value * weights[l - 1][i][j];
+                    }
+                    raw.push(sum);
+                });
+
+                if (isOutput) {
+                    // Softmax na saída para gerar probabilidades
+                    const max = Math.max(...raw);
+                    const exps = raw.map(v => Math.exp(v - max));
+                    const total = exps.reduce((a, b) => a + b, 0);
+                    nodes[l].forEach((node, j) => {
+                        node.rawValue = raw[j];
+                        node.value = exps[j] / total;
+                    });
+                } else {
+                    nodes[l].forEach((node, j) => {
+                        node.rawValue = raw[j];
+                        node.value = applyActivation(raw[j], activations[l]);
+                    });
+                }
+            }
+        }
+
+        // Converte o valor de um neurônio em intensidade de brilho (0.3 a 1)
+        function glowFromValue(value) {
+            const v = 1 / (1 + Math.exp(-value)); // comprime qualquer faixa para 0..1
+            return 0.3 + 0.7 * v;
+        }
+
+        function resetDisplayedResults() {
+            particles = [];
+            nodes.flat().forEach(node => {
+                node.glow = 0;
+                node.showValue = false;
+            });
+            document.getElementById('val-out-0').innerText = '0.00';
+            document.getElementById('val-out-1').innerText = '0.00';
+            document.getElementById('bar-out-0').style.width = '0%';
+            document.getElementById('bar-out-1').style.width = '0%';
+            document.getElementById('feedback-panel').classList.remove('visible');
+            document.getElementById('training-status').innerText = '';
+            predictedClass = null;
+            pendingGradients = null;
+            isBackpropagating = false;
+        }
+
+        // Redimensionar canvas de forma limpa
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+            buildNetworkGraph();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        // Constroi o mapeamento de coordenadas dos neurônios
+        function buildNetworkGraph() {
+            nodes = [];
+            const layerCount = networkStructure.length;
+            const layerSpacing = canvas.width / (layerCount + 0.6);
+            const startX = layerSpacing * 0.5;
+
+            for (let l = 0; l < layerCount; l++) {
+                let layerNodes = [];
+                const nodeCount = networkStructure[l];
+                const nodeSpacing = canvas.height / (nodeCount + 1);
+                
+                for (let n = 0; n < nodeCount; n++) {
+                    layerNodes.push({
+                        x: startX + (l * layerSpacing),
+                        y: nodeSpacing * (n + 1),
+                        glow: 0, // Controla o brilho da lâmpada
+                        value: 0,
+                        rawValue: 0,
+                        showValue: false
+                    });
+                }
+                nodes.push(layerNodes);
+            }
+        }
+
+        // Renderiza a interface de controle das camadas ocultas
+        function updateUI() {
+            const container = document.getElementById('layers-container');
+            container.innerHTML = '';
+
+            // Renderiza controles apenas para as camadas do meio (ocultas)
+            for (let i = 1; i < networkStructure.length - 1; i++) {
+                const card = document.createElement('div');
+                card.className = 'layer-card';
+                card.innerHTML = `
+                    <div class="layer-header">
+                        <span>Camada Oculta ${i}</span>
+                        <div class="layer-controls">
+                            <button class="layer-btn" onclick="changeNodeCount(${i}, -1)">-</button>
+                            <span style="min-width: 15px; text-align: center;">${networkStructure[i]}</span>
+                            <button class="layer-btn" onclick="changeNodeCount(${i}, 1)">+</button>
+                        </div>
+                    </div>
+                    <select class="select-input" onchange="changeActivation(${i}, this.value)">
+                        <option value="relu" ${activations[i] === 'relu' ? 'selected' : ''}>Função: ReLU (Zera Negativos)</option>
+                        <option value="sigmoide" ${activations[i] === 'sigmoide' ? 'selected' : ''}>Função: Sigmoide (Suave 0 a 1)</option>
+                        <option value="linear" ${activations[i] === 'linear' ? 'selected' : ''}>Função: Linear (Direto)</option>
+                    </select>
+                `;
+                container.appendChild(card);
+            }
+        }
+
+        // Renderiza os sliders de seleção dos valores de entrada
+        function updateInputsUI() {
+            syncInputs();
+            const container = document.getElementById('inputs-container');
+            container.innerHTML = '';
+
+            for (let i = 0; i < networkStructure[0]; i++) {
+                const card = document.createElement('div');
+                card.className = 'input-card';
+                card.innerHTML = `
+                    <div class="input-label">
+                        <input class="input-name" type="text" maxlength="24"
+                               aria-label="Nome da entrada ${i + 1}">
+                        <span class="input-value" id="input-val-${i}">${inputValues[i].toFixed(2)}</span>
+                    </div>
+                    <input type="range" class="range-input" min="0" max="1" step="0.01"
+                           value="${inputValues[i]}" oninput="changeInputValue(${i}, this.value)">
+                    <div class="input-actions">
+                        <button class="btn btn-danger" onclick="removeInput(${i})"
+                                ${networkStructure[0] <= 1 ? 'disabled' : ''}>Remover</button>
+                    </div>
+                `;
+                const nameField = card.querySelector('.input-name');
+                nameField.value = inputNames[i];
+                nameField.addEventListener('input', event => changeInputName(i, event.target.value));
+                container.appendChild(card);
+            }
+        }
+
+        function changeInputValue(index, value) {
+            inputValues[index] = parseFloat(value);
+            document.getElementById(`input-val-${index}`).innerText = inputValues[index].toFixed(2);
+            resetDisplayedResults();
+        }
+
+        function changeInputName(index, value) {
+            inputNames[index] = value;
+        }
+
+        function addInput() {
+            if (networkStructure[0] >= 10) return;
+            networkStructure[0]++;
+            inputValues.push(0.5);
+            inputNames.push(`Entrada ${networkStructure[0]}`);
+            buildNetworkGraph();
+            generateWeights();
+            updateInputsUI();
+        }
+
+        function removeInput(index) {
+            if (networkStructure[0] <= 1) return;
+            networkStructure[0]--;
+            inputValues.splice(index, 1);
+            inputNames.splice(index, 1);
+            buildNetworkGraph();
+            generateWeights();
+            updateInputsUI();
+        }
+
+        document.getElementById('btn-add-input').addEventListener('click', addInput);
+
+        function changeNodeCount(layerIndex, delta) {
+            let current = networkStructure[layerIndex];
+            if (current + delta >= 2 && current + delta <= 6) { // limites didáticos
+                networkStructure[layerIndex] += delta;
+                buildNetworkGraph();
+                generateWeights();
+                updateUI();
+            }
+        }
+
+        function changeActivation(layerIndex, value) {
+            activations[layerIndex] = value;
+            resetDisplayedResults();
+        }
+
+        // Adicionar / Remover camadas ocultas
+        document.getElementById('btn-add-layer').addEventListener('click', () => {
+            if (networkStructure.length < 5) { // Limite de 3 camadas ocultas + entrada + saída
+                // Insere antes da camada de saída (última)
+                networkStructure.splice(networkStructure.length - 1, 0, 4);
+                activations.splice(activations.length - 1, 0, 'relu');
+                buildNetworkGraph();
+                generateWeights();
+                updateUI();
+            }
+        });
+
+        document.getElementById('btn-remove-layer').addEventListener('click', () => {
+            if (networkStructure.length > 3) { // Deve manter pelo menos 1 camada oculta
+                networkStructure.splice(networkStructure.length - 2, 1);
+                activations.splice(activations.length - 2, 1);
+                buildNetworkGraph();
+                generateWeights();
+                updateUI();
+            }
+        });
+
+        // Disparar animação e cálculo físico-visual
+        document.getElementById('btn-trigger').addEventListener('click', () => {
+            if (isBackpropagating) return;
+            resetDisplayedResults();
+
+            // Cada disparo cria um novo exemplo para classificação.
+            inputValues = inputValues.map(() => Math.random());
+            updateInputsUI();
+
+            // Calcula os valores reais de todos os neurônios com base nas entradas
+            runForwardPass();
+            document.getElementById('training-status').innerText = 'Novo exemplo gerado. Executando forward pass...';
+
+            // Inicia o reset de brilho
+            for(let l=0; l<nodes.length; l++) {
+                nodes[l].forEach(n => {
+                    n.glow = 0;
+                    n.showValue = false;
+                });
+            }
+
+            // Ativa a primeira camada (Entrada) com brilho proporcional ao valor escolhido
+            nodes[0].forEach(n => {
+                n.glow = glowFromValue(n.value);
+                n.showValue = true;
+            });
+
+            // Cria partículas saindo da camada 0 para a camada 1
+            triggerLayerTransmission(0);
+        });
+
+        function triggerLayerTransmission(fromLayerIndex) {
+            if (fromLayerIndex >= networkStructure.length - 1) {
+                // Chegou no fim! Atualiza os displays de decisão simulados
+                showFinalOutputs();
+                return;
+            }
+
+            const currentLayer = nodes[fromLayerIndex];
+            const nextLayer = nodes[fromLayerIndex + 1];
+
+            currentLayer.forEach(sourceNode => {
+                nextLayer.forEach(targetNode => {
+                    particles.push({
+                        startX: sourceNode.x,
+                        startY: sourceNode.y,
+                        endX: targetNode.x,
+                        endY: targetNode.y,
+                        progress: 0,
+                        speed: 0.02 + Math.random() * 0.01,
+                        targetNode: targetNode,
+                        targetLayerIndex: fromLayerIndex + 1,
+                        mode: 'forward'
+                    });
+                });
+            });
+        }
+
+        function showFinalOutputs() {
+            // Usa os valores REAIS calculados na camada de saída (softmax)
+            const outputLayer = nodes[nodes.length - 1];
+            const out0 = outputLayer[0] ? outputLayer[0].value : 0;
+            const out1 = outputLayer[1] ? outputLayer[1].value : 0;
+
+            document.getElementById('val-out-0').innerText = out0.toFixed(2);
+            document.getElementById('val-out-1').innerText = out1.toFixed(2);
+
+            document.getElementById('bar-out-0').style.width = `${out0 * 100}%`;
+            document.getElementById('bar-out-1').style.width = `${out1 * 100}%`;
+
+            predictedClass = out0 >= out1 ? 0 : 1;
+            const className = predictedClass === 0 ? 'Cachorro' : 'Gato';
+            document.getElementById('prediction-text').innerText =
+                `A rede escolheu “${className}”. A decisão foi correta?`;
+            document.getElementById('feedback-panel').classList.add('visible');
+            document.getElementById('training-status').innerText = 'Aguardando sua avaliação.';
+        }
+
+        function calculateGradients(targetClass) {
+            const lastLayer = nodes.length - 1;
+            const deltas = Array.from({ length: nodes.length }, () => []);
+
+            // Softmax + entropia cruzada: delta = previsão - valor esperado.
+            deltas[lastLayer] = nodes[lastLayer].map((node, index) =>
+                node.value - (index === targetClass ? 1 : 0)
+            );
+
+            // Propaga o erro das saídas para as camadas ocultas.
+            for (let l = lastLayer - 1; l >= 1; l--) {
+                deltas[l] = nodes[l].map((node, i) => {
+                    let propagatedError = 0;
+                    for (let j = 0; j < nodes[l + 1].length; j++) {
+                        propagatedError += weights[l][i][j] * deltas[l + 1][j];
+                    }
+                    return propagatedError * activationDerivative(node.rawValue, activations[l]);
+                });
+            }
+
+            // Gradiente de cada peso = ativação de origem × delta do destino.
+            return weights.map((matrix, l) =>
+                matrix.map((row, i) =>
+                    row.map((_, j) => nodes[l][i].value * deltas[l + 1][j])
+                )
+            );
+        }
+
+        function triggerBackpropTransmission(fromLayerIndex) {
+            if (fromLayerIndex <= 0) {
+                applyPendingGradients();
+                return;
+            }
+
+            const currentLayer = nodes[fromLayerIndex];
+            const previousLayer = nodes[fromLayerIndex - 1];
+            currentLayer.forEach(sourceNode => {
+                previousLayer.forEach(targetNode => {
+                    particles.push({
+                        startX: sourceNode.x,
+                        startY: sourceNode.y,
+                        endX: targetNode.x,
+                        endY: targetNode.y,
+                        progress: 0,
+                        speed: 0.025 + Math.random() * 0.01,
+                        targetNode,
+                        targetLayerIndex: fromLayerIndex - 1,
+                        mode: 'backward'
+                    });
+                });
+            });
+        }
+
+        function applyPendingGradients() {
+            if (!pendingGradients) return;
+            weights.forEach((matrix, l) => {
+                matrix.forEach((row, i) => {
+                    row.forEach((_, j) => {
+                        weights[l][i][j] -= learningRate * pendingGradients[l][i][j];
+                    });
+                });
+            });
+
+            pendingGradients = null;
+            isBackpropagating = false;
+            document.getElementById('training-status').innerText =
+                `Backpropagation concluído. Pesos ajustados (taxa de aprendizado: ${learningRate}).`;
+        }
+
+        document.getElementById('btn-correct').addEventListener('click', () => {
+            if (predictedClass === null || isBackpropagating) return;
+            document.getElementById('feedback-panel').classList.remove('visible');
+            document.getElementById('training-status').innerText =
+                'Resposta aceita como correta. Os pesos foram mantidos.';
+        });
+
+        document.getElementById('btn-wrong').addEventListener('click', () => {
+            if (predictedClass === null || isBackpropagating) return;
+            const targetClass = predictedClass === 0 ? 1 : 0;
+            pendingGradients = calculateGradients(targetClass);
+            isBackpropagating = true;
+            particles = [];
+            document.getElementById('feedback-panel').classList.remove('visible');
+            document.getElementById('training-status').innerText =
+                'Erro confirmado. Propagando o erro da saída para as entradas...';
+            nodes[nodes.length - 1].forEach(node => node.glow = 1);
+            triggerBackpropTransmission(nodes.length - 1);
+        });
+
+        // Loop de Renderização e Física (Animação)
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.save();
+            ctx.translate(canvas.width / 2 + panX, canvas.height / 2 + panY);
+            ctx.scale(zoomLevel, zoomLevel);
+            ctx.translate(-canvas.width / 2, -canvas.height / 2);
+
+            // 1. Desenhar conexões e seus pesos
+            weightLabelHitboxes = [];
+            for (let l = 0; l < nodes.length - 1; l++) {
+                for (let n = 0; n < nodes[l].length; n++) {
+                    for (let nextN = 0; nextN < nodes[l+1].length; nextN++) {
+                        const source = nodes[l][n];
+                        const target = nodes[l + 1][nextN];
+                        const weight = weights[l]?.[n]?.[nextN] ?? 0;
+                        ctx.beginPath();
+                        ctx.moveTo(source.x, source.y);
+                        ctx.lineTo(target.x, target.y);
+                        ctx.strokeStyle = weight >= 0
+                            ? 'rgba(74, 222, 128, 0.35)'
+                            : 'rgba(248, 113, 113, 0.35)';
+                        ctx.lineWidth = 1 + Math.min(2, Math.abs(weight));
+                        ctx.stroke();
+
+                        const t = 0.34;
+                        const dx = target.x - source.x;
+                        const dy = target.y - source.y;
+                        const length = Math.hypot(dx, dy) || 1;
+                        const side = (n + nextN) % 2 === 0 ? 1 : -1;
+                        const labelX = source.x + dx * t + (-dy / length) * 7 * side;
+                        const labelY = source.y + dy * t + (dx / length) * 7 * side;
+                        const weightText = weight.toFixed(2);
+
+                        ctx.font = '9px sans-serif';
+                        const textWidth = ctx.measureText(weightText).width;
+                        const boxWidth = textWidth + 6;
+                        const boxHeight = 14;
+                        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                        ctx.fillRect(labelX - boxWidth / 2, labelY - boxHeight / 2, boxWidth, boxHeight);
+                        ctx.fillStyle = weight >= 0 ? '#86efac' : '#fca5a5';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(weightText, labelX, labelY);
+
+                        weightLabelHitboxes.push({
+                            x: labelX - boxWidth / 2,
+                            y: labelY - boxHeight / 2,
+                            width: boxWidth,
+                            height: boxHeight,
+                            layer: l,
+                            source: n,
+                            target: nextN
+                        });
+                    }
+                }
+            }
+
+            // 2. Atualizar e desenhar partículas de luz trafegando pelas conexões
+            const forwardLayersToTrigger = new Set();
+            const backwardLayersToTrigger = new Set();
+            
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                p.progress += p.speed;
+
+                // Desenha a linha de pulso brilhante ativa
+                ctx.beginPath();
+                ctx.moveTo(p.startX, p.startY);
+                ctx.lineTo(p.startX + (p.endX - p.startX) * p.progress, p.startY + (p.endY - p.startY) * p.progress);
+                const particleColor = p.mode === 'backward' ? '#f97316' : '#38bdf8';
+                ctx.strokeStyle = p.mode === 'backward'
+                    ? 'rgba(249, 115, 22, 0.75)'
+                    : 'rgba(56, 189, 248, 0.6)';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                // Desenha a cabeça da partícula de energia
+                let currentX = p.startX + (p.endX - p.startX) * p.progress;
+                let currentY = p.startY + (p.endY - p.startY) * p.progress;
+                
+                ctx.beginPath();
+                ctx.arc(currentX, currentY, 4, 0, Math.PI * 2);
+                ctx.fillStyle = particleColor;
+                ctx.shadowColor = particleColor;
+                ctx.shadowBlur = 10;
+                ctx.fill();
+                ctx.shadowBlur = 0; // reseta shadow
+
+                // Se a partícula chegou ao destino (neurônio)
+                if (p.progress >= 1) {
+                    p.targetNode.glow = glowFromValue(p.targetNode.value); // Brilho conforme o valor calculado
+                    p.targetNode.showValue = true;
+                    if (p.mode === 'backward') {
+                        backwardLayersToTrigger.add(p.targetLayerIndex);
+                    } else {
+                        forwardLayersToTrigger.add(p.targetLayerIndex);
+                    }
+                    particles.splice(i, 1);
+                }
+            }
+
+            // Avança o forward pass quando todas as partículas alcançam a camada.
+            if (forwardLayersToTrigger.size > 0) {
+                forwardLayersToTrigger.forEach(layerIndex => {
+                    const stillFlying = particles.some(p =>
+                        p.mode === 'forward' && p.targetLayerIndex === layerIndex
+                    );
+                    if (!stillFlying) {
+                        triggerLayerTransmission(layerIndex);
+                    }
+                });
+            }
+
+            // No backpropagation, percorre as mesmas conexões no sentido inverso.
+            if (backwardLayersToTrigger.size > 0) {
+                backwardLayersToTrigger.forEach(layerIndex => {
+                    const stillFlying = particles.some(p =>
+                        p.mode === 'backward' && p.targetLayerIndex === layerIndex
+                    );
+                    if (!stillFlying) {
+                        triggerBackpropTransmission(layerIndex);
+                    }
+                });
+            }
+
+            // 3. Desenhar neurônios (lâmpadas)
+            for (let l = 0; l < nodes.length; l++) {
+                for (let n = 0; n < nodes[l].length; n++) {
+                    let node = nodes[l][n];
+                    
+                    // Decadência natural do brilho para criar efeito de pulso orgânico
+                    if (node.glow > 0.2) node.glow -= 0.008; 
+
+                    ctx.beginPath();
+                    ctx.arc(node.x, node.y, 16, 0, Math.PI * 2);
+                    
+                    // Cores dependendo do tipo da camada
+                    let baseColor = 'rgba(30, 41, 59, 1)'; // Cor padrão apagada
+                    let glowColor = 'rgba(56, 189, 248, '; // Azul padrão
+                    
+                    if (l === 0) {
+                        glowColor = 'rgba(129, 140, 248, '; // Roxo na entrada
+                    } else if (l === nodes.length - 1) {
+                        glowColor = 'rgba(74, 222, 128, '; // Verde na saída
+                    }
+
+                    ctx.fillStyle = baseColor;
+                    ctx.strokeStyle = glowColor + '0.6)';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    // Preenchimento brilhante baseado no estado de ativação de luz
+                    ctx.fillStyle = glowColor + node.glow + ')';
+                    ctx.shadowColor = glowColor + '1)';
+                    ctx.shadowBlur = node.glow * 15;
+                    ctx.fill();
+                    ctx.shadowBlur = 0; // reset
+                    
+                    // Texto interno ou rótulos
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '10px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    
+                    let label = '';
+                    if (l === 0) label = inputNames[n] || `IN${n}`;
+                    else if (l === nodes.length - 1) label = `OUT${n}`;
+                    else label = `H${l}_${n}`;
+                    
+                    ctx.fillText(label, node.x, node.y);
+
+                    if (node.showValue) {
+                        const valueText = node.value.toFixed(3);
+                        ctx.font = 'bold 11px sans-serif';
+                        const valueWidth = ctx.measureText(valueText).width + 10;
+                        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                        ctx.fillRect(node.x - valueWidth / 2, node.y + 22, valueWidth, 18);
+                        ctx.fillStyle = l === nodes.length - 1 ? '#86efac' : '#f8fafc';
+                        ctx.fillText(valueText, node.x, node.y + 31);
+                    }
+                }
+            }
+
+            ctx.restore();
+            requestAnimationFrame(animate);
+        }
+
+        // Inicialização Completa da Tela
+        resizeCanvas();
+        generateWeights();
+        updateInputsUI();
+        updateUI();
+        animate();
+    </script>
+</body>
+</html>
